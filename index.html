@@ -354,5 +354,30 @@ $("form").onsubmit=e=>{if(editingId===null){oldSubmit(e);return;}e.preventDefaul
 const originalRender=render;
 render=function(){originalRender();const records=data.records.filter(r=>r.category===active).sort((a,b)=>b.date.localeCompare(a.date));Array.from($("history").querySelectorAll(".entry")).forEach((row,i)=>{const r=records[i];const b=document.createElement("button");b.type="button";b.className="delete";b.style.marginLeft="8px";b.textContent="Editar";b.onclick=()=>{editingId=r.id;$("date").value=r.date;$("distance").value=r.km;$("concept").value=r.concept;$("price").value=r.price;$("notes").value=r.notes||"";if(active==="Repostajes"){$("fuelLitres").value=r.litres||"";$("fuelFull").checked=!!r.full;unitPrice();}$("form").querySelector("button.save").textContent="Guardar cambios";$("form").scrollIntoView({behavior:"smooth"});};row.append(b);});};
 </script>
+<style>
+main>section{padding:14px 16px}
+main>section>details>summary{cursor:pointer;font-size:16px!important;font-weight:700;letter-spacing:.4px;padding:4px 0;color:#eee}
+main>section>details[open]>summary{margin-bottom:14px;color:#fff}
+main>section>details>summary::marker{color:#e60012}
+</style>
+<script>
+function foldSection(section,title,heading){
+const details=document.createElement("details"),summary=document.createElement("summary");
+summary.textContent=title;details.append(summary);
+if(heading)heading.remove();
+while(section.firstChild)details.append(section.firstChild);
+section.append(details);return details;
+}
+const kmFold=foldSection($("odometer").closest("section"),"ACTUALIZAR KILOMETRAJE");
+const serviceFold=foldSection(servicePanel,"CONTROL SERVICE",servicePanel.querySelector("h2"));
+const fuelFold=foldSection(fuelPanel,"COMBUSTIBLE Y GASTOS",fuelPanel.querySelector("h2"));
+const backupSection=document.querySelector('button[onclick="backup()"]').closest("section");
+foldSection(backupSection,"COPIAS DE SEGURIDAD",backupSection.querySelector("h3"));
+const menuSection=document.createElement("section");$("menu").before(menuSection);menuSection.append($("menu"));
+const menuFold=foldSection(menuSection,"REGISTROS Y MANTENIMIENTO");
+const recordFold=foldSection($("panel"),"REGISTRO E HISTORIAL");
+const previousCategory=openCategory;
+openCategory=function(name){recordFold.open=true;previousCategory(name);recordFold.querySelector("summary").textContent=name.toUpperCase()+" · HISTORIAL";};
+</script>
 </body>
 </html>
