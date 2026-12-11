@@ -255,7 +255,7 @@ $("history").append(div);
 });
 }
 function backup(){
-const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+const url=URL.createObjectURL(new Blob([JSON.stringify({...data,service})],{type:"application/json"}));
 const a=document.createElement("a");
 a.href=url;
 a.download="forza750-backup.json";
@@ -269,13 +269,50 @@ if(!f)return;
 const d=JSON.parse(await f.text());
 if(!Number.isFinite(d.km)||d.km<0||!Array.isArray(d.records)||!d.records.every(r=>r&&typeof r.date==="string"&&typeof r.concept==="string"&&Number.isFinite(r.price)))throw Error();
 if(confirm("¿Sustituir los datos actuales?")){
-data=d;
+if(d.service && typeof d.service==='object' && !Array.isArray(d.service)){service=d.service;localStorage.setItem('forzaService',JSON.stringify(service));}
+data={km:d.km,records:d.records};
 save();
 }
 }catch(err){alert("Copia de seguridad no válida");}
 e.target.value="";
 }
 refresh();
+</script>
+<script>
+const serviceItems=["Aceite del motor","Filtro de aceite","Filtro DCT","Cadena de transmisión","Neumáticos","Líquido de frenos","Filtro de aire","Líquido refrigerante","Revisión general"];
+let service=JSON.parse(localStorage.getItem("forzaService")||"{}");
+const servicePanel=document.createElement("section");
+servicePanel.innerHTML='<h2>CONTROL SERVICE</h2><p style="color:#aaa">Plan de mantenimiento personalizado</p><div id="serviceList"></div>';
+document.querySelector(".menu").before(servicePanel);
+function renderService(){
+const list=$("serviceList");list.replaceChildren();
+serviceItems.forEach((name,i)=>{
+const item=service[i]||{};
+const remaining=item.km==null?null:item.km-data.km;
+const today=new Date();today.setHours(0,0,0,0);
+const days=item.date?Math.round((new Date(item.date+"T00:00:00")-today)/86400000):null;
+let color="#999",status="Sin configurar";
+if(remaining!==null||days!==null){color="#39d353";status="En plazo";
+if((remaining!==null&&remaining<=500)||(days!==null&&days<=30)){color="#ffbd2e";status="Próximo";}
+if((remaining!==null&&remaining<=0)||(days!==null&&days<=0)){color="#ff4545";status="Pendiente";}}
+const row=document.createElement("div");row.style.cssText="padding:14px 0;border-bottom:1px solid #444";
+const title=document.createElement("strong");title.textContent=name;
+const info=document.createElement("p");info.style.cssText="color:"+color+";font-size:14px";info.textContent="● "+status;
+const detail=document.createElement("small");detail.textContent=[remaining!==null?(remaining<0?"Excedido en "+(-remaining)+" km":"Restan "+remaining+" km"):"",item.date?"Fecha límite: "+item.date:""].filter(Boolean).join(" · ");
+const form=document.createElement("form");form.hidden=true;
+const km=document.createElement("input");km.type="number";km.min="0";km.step="1";km.value=item.km??"";km.placeholder="Kilometraje límite";
+const date=document.createElement("input");date.type="date";date.value=item.date||"";
+const kl=document.createElement("label");kl.textContent="Kilometraje límite (opcional)";kl.append(km);
+const dl=document.createElement("label");dl.textContent="Fecha límite (opcional)";dl.append(date);
+const saveBtn=document.createElement("button");saveBtn.className="save";saveBtn.textContent="Guardar aviso";
+form.append(kl,dl,saveBtn);
+form.onsubmit=e=>{e.preventDefault();service[i]={km:km.value===""?null:Number(km.value),date:date.value};localStorage.setItem("forzaService",JSON.stringify(service));renderService();};
+const btn=document.createElement("button");btn.textContent="Configurar";btn.style.cssText="display:block;padding:8px 14px;margin-top:10px;font-size:12px";btn.onclick=()=>{form.hidden=!form.hidden;};
+row.append(title,info,detail,btn,form);list.append(row);
+});}
+const originalRefresh=refresh;
+refresh=function(){originalRefresh();renderService();};
+renderService();
 </script>
 </body>
 </html>
