@@ -340,7 +340,7 @@ $("fuelLitres").addEventListener("input",unitPrice);$("price").addEventListener(
 const prevFuelRefresh=refresh;refresh=function(){prevFuelRefresh();fuelRefresh();};fuelRefresh();
 </script>
 <script>
-const profileFields=[["purchase","Fecha de compra","date"],["registration","Fecha de matriculación","date"],["deliveryKm","Kilometraje de entrega","number"],["dealer","Concesionario","text"],["warranty","Vencimiento de garantía","date"],["itv","Próxima ITV","date"],["insurance","Compañía de seguros","text"],["renewal","Renovación del seguro","date"]];
+const profileFields=[["plate","Matrícula","text"],["purchase","Fecha de compra","date"],["registration","Fecha de matriculación","date"],["deliveryKm","Kilometraje de entrega","number"],["dealer","Concesionario","text"],["warranty","Vencimiento de garantía","date"],["itv","Próxima ITV","date"],["insurance","Compañía de seguros","text"],["renewal","Renovación del seguro","date"]];
 const profilePanel=document.createElement("section");profilePanel.id="bikeProfile";
 profilePanel.innerHTML='<details><summary style="font-weight:bold;font-size:19px;cursor:pointer">FICHA DE MI FORZA 750</summary><p>2027 · Gris metalizado</p><form id="profileForm"></form><p id="profileSaved" role="status"></p><button id="profileAccessories" type="button">Ver accesorios y precios</button></details>';
 document.querySelector(".stats").after(profilePanel);
@@ -394,7 +394,7 @@ serviceItems.forEach((name,i)=>add(name,service[i]?.km,service[i]?.date));for(co
 const oldAlertRefresh=refresh;refresh=function(){oldAlertRefresh();alertRefresh();};const oldServiceRender=renderService;renderService=function(){oldServiceRender();alertRefresh();};alertRefresh();
 let installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;});$("garageInstall").onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;}else{$("installHelp").textContent="En Chrome, abre ⋮ y elige Instalar aplicación o Añadir a pantalla de inicio.";}};if(matchMedia("(display-mode: standalone)").matches)$("garageInstall").hidden=true;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{$("installHelp").textContent="No se ha podido activar el modo sin conexión.";});
-document.querySelector("footer").append(document.createElement("br"),document.createTextNode("VERSIÓN 3.7"));
+document.querySelector("footer").append(document.createElement("br"),document.createTextNode("VERSIÓN 3.8"));
 </script>
 <script>
 (()=>{const section=document.createElement("section");section.innerHTML='<details><summary>GALERÍA Y DOCUMENTACIÓN</summary><label>Categoría<select id="docCat"><option>Fotografías</option><option>Facturas</option><option>Accesorios</option><option>Documentos PDF</option><option>Manuales</option></select></label><input id="docFiles" type="file" accept="image/*,application/pdf" multiple><button id="docAdd">Guardar archivos</button><p id="docStatus" role="status"></p><div id="docList"></div></details>';document.querySelector("main").append(section);
