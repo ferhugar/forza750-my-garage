@@ -150,7 +150,7 @@ letter-spacing:2px
 <input id="concept" required placeholder="Descripción">
 <label>Importe (€)</label>
 <input id="price" type="number" min="0" step="0.01" value="0">
-<label>Observaciones</label>
+<div id="fuelFields" hidden><label>Litros repostados<input id="fuelLitres" type="number" min="0.01" step="0.01" disabled></label><label><input id="fuelFull" type="checkbox" style="width:auto" checked> Depósito lleno</label><p id="unitPrice"></p></div><label>Observaciones</label>
 <textarea id="notes" rows="3"></textarea>
 <button class="save">Guardar registro</button>
 </form>
@@ -216,6 +216,7 @@ $("heading").textContent=name;
 $("form").reset();
 $("date").value=new Date().toLocaleDateString("en-CA");
 $("distance").value=data.km;
+$("fuelFields").hidden=name!=="Repostajes";$("fuelLitres").disabled=name!=="Repostajes";$("fuelLitres").required=name==="Repostajes";
 render();
 $("panel").scrollIntoView({behavior:"smooth"});
 }
@@ -228,7 +229,8 @@ date:$("date").value,
 km:Number($("distance").value),
 concept:$("concept").value,
 price:Number($("price").value),
-notes:$("notes").value
+notes:$("notes").value,
+...(active==="Repostajes"?{litres:Number($("fuelLitres").value),full:$("fuelFull").checked}:{})
 });
 save();
 openCategory(active);
@@ -240,7 +242,7 @@ if(!records.length)$("history").textContent="Sin registros todavía";
 records.forEach(r=>{
 const div=document.createElement("div");
 div.className="entry";
-div.textContent=r.concept+"\n"+r.date+" · "+r.km+" km\n"+money(r.price)+"\n"+r.notes;
+div.textContent=r.concept+"\n"+r.date+" · "+r.km+" km\n"+money(r.price)+(r.litres?" · "+r.litres+" L · "+money(r.price/r.litres)+"/L":"")+"\n"+r.notes;
 const b=document.createElement("button");
 b.className="delete";
 b.textContent="Eliminar";
@@ -313,6 +315,24 @@ row.append(title,info,detail,btn,form);list.append(row);
 const originalRefresh=refresh;
 refresh=function(){originalRefresh();renderService();};
 renderService();
+</script>
+<script>
+const fuelPanel=document.createElement("section");
+fuelPanel.innerHTML='<h2>COMBUSTIBLE Y GASTOS</h2><div class="stats" id="fuelStats"></div><h3>Gastos mensuales</h3><div id="monthlyCosts"></div>';
+document.querySelector(".menu").after(fuelPanel);
+function fuelRefresh(){
+const rows=data.records.filter(r=>r.category==="Repostajes"&&r.litres>0).sort((a,b)=>a.km-b.km||a.date.localeCompare(b.date));
+let start=null,litres=0,used=0,dist=0,cost=0,coveredCost=0;
+for(const r of rows){if(start!==null){litres+=r.litres;cost+=r.price;}if(r.full){if(start!==null&&r.km>start){used+=litres;dist+=r.km-start;coveredCost+=cost;}start=r.km;litres=0;cost=0;}}
+const stats=$("fuelStats");stats.replaceChildren();
+for(const [label,value] of [["Consumo medio",dist?(100*used/dist).toFixed(2)+" L/100 km":"—"],["Coste combustible/km",dist?(coveredCost/dist).toFixed(3)+" €/km":"—"],["Total combustible",money(data.records.filter(r=>r.category==="Repostajes").reduce((s,r)=>s+r.price,0))],["Litros registrados",rows.reduce((s,r)=>s+r.litres,0).toFixed(2)+" L"]]){const card=document.createElement("div");card.className="card";const l=document.createElement("small");l.textContent=label;const v=document.createElement("div");v.style.cssText="font-size:19px;font-weight:bold;margin-top:8px";v.textContent=value;card.append(l,v);stats.append(card);}
+const months={};for(const r of data.records){const m=r.date.slice(0,7);months[m]=(months[m]||0)+r.price;}
+const chart=$("monthlyCosts");chart.replaceChildren();const entries=Object.entries(months).sort().slice(-12);const max=Math.max(1,...entries.map(x=>x[1]));if(!entries.length)chart.textContent="Sin gastos registrados";
+for(const [m,v] of entries){const label=document.createElement("p");label.textContent=m+" · "+money(v);const bar=document.createElement("div");bar.style.cssText="height:10px;border-radius:6px;background:#e60012;width:"+Math.max(0,100*v/max)+"%";chart.append(label,bar);}
+}
+function unitPrice(){const l=Number($("fuelLitres").value);$("unitPrice").textContent=l>0?money(Number($("price").value)/l)+" / litro":"";}
+$("fuelLitres").addEventListener("input",unitPrice);$("price").addEventListener("input",unitPrice);
+const prevFuelRefresh=refresh;refresh=function(){prevFuelRefresh();fuelRefresh();};fuelRefresh();
 </script>
 </body>
 </html>
