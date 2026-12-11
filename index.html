@@ -1,1 +1,283 @@
-
+ 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141414">
+<title>Forza 750 My Garage</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:linear-gradient(145deg,#080808,#303236);
+color:#fff;
+font-family:Arial,sans-serif;
+min-height:100vh
+}
+header{
+text-align:center;
+padding:30px 15px;
+border-bottom:3px solid #e60012
+}
+.logo{
+color:#e60012;
+font-size:30px;
+font-weight:900;
+font-style:italic;
+letter-spacing:5px
+}
+h1{
+font-size:36px;
+margin:12px 0;
+letter-spacing:2px;
+text-shadow:2px 3px 5px #000
+}
+.subtitle{
+color:#c8c8c8;
+letter-spacing:4px;
+font-size:12px
+}
+main{
+max-width:900px;
+margin:auto;
+padding:16px
+}
+.stats,.menu{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:12px;
+margin-bottom:20px
+}
+.card,section{
+background:linear-gradient(145deg,#292b2e,#161616);
+border:1px solid #444;
+border-radius:16px;
+padding:18px;
+box-shadow:0 5px 15px #0005
+}
+.card{text-align:center}
+.value{
+font-size:25px;
+font-weight:bold;
+margin-top:10px
+}
+small{color:#aaa}
+button{
+background:#292929;
+color:white;
+border:1px solid #505050;
+border-radius:12px;
+padding:18px 10px;
+font-size:15px;
+cursor:pointer
+}
+button:active{background:#e60012}
+.emoji{
+display:block;
+font-size:28px;
+margin-bottom:8px
+}
+input,textarea{
+width:100%;
+background:#101010;
+color:white;
+border:1px solid #555;
+border-radius:8px;
+padding:12px;
+margin:6px 0 12px;
+font-size:16px
+}
+label{color:#ccc;font-size:14px}
+.save{
+background:#d60012;
+border:0;
+width:100%;
+font-weight:bold
+}
+section{margin-bottom:16px}
+.entry{
+border-bottom:1px solid #444;
+padding:14px 0;
+white-space:pre-wrap;
+overflow-wrap:anywhere
+}
+.delete{
+padding:6px 12px;
+font-size:12px;
+margin-top:8px
+}
+footer{
+text-align:center;
+color:#aaa;
+padding:25px;
+font-size:12px;
+letter-spacing:2px
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">HONDA</div>
+<h1>FORZA 750</h1>
+<div>2027 · GRIS METALIZADO</div>
+<p class="subtitle">MY GARAGE</p>
+<div class="subtitle">PREMIUM EDITION</div>
+</header>
+<main>
+<div class="stats">
+<div class="card">
+<small>KILOMETRAJE</small>
+<div class="value" id="km">0 km</div>
+</div>
+<div class="card">
+<small>GASTOS TOTALES</small>
+<div class="value" id="total">0,00 €</div>
+</div>
+</div>
+<section>
+<label>Kilometraje actual de la moto</label>
+<input id="odometer" type="number" min="0" placeholder="Introduce kilómetros">
+<button class="save" onclick="saveKm()">Actualizar kilometraje</button>
+</section>
+<div class="menu" id="menu"></div>
+<section id="panel" hidden>
+<h2 id="heading"></h2>
+<form id="form">
+<label>Fecha</label>
+<input id="date" type="date" required>
+<label>Kilómetros</label>
+<input id="distance" type="number" min="0" required>
+<label>Concepto</label>
+<input id="concept" required placeholder="Descripción">
+<label>Importe (€)</label>
+<input id="price" type="number" min="0" step="0.01" value="0">
+<label>Observaciones</label>
+<textarea id="notes" rows="3"></textarea>
+<button class="save">Guardar registro</button>
+</form>
+<h3>Historial</h3>
+<div id="history"></div>
+</section>
+<section>
+<h3>Copias de seguridad</h3>
+<button onclick="backup()">Exportar datos</button>
+<p><small>Restaurar una copia sustituye los datos actuales.</small></p>
+<input type="file" accept=".json" onchange="restore(event)">
+</section>
+</main>
+<footer>
+FERNANDO HUGUET<br><br>
+FORZA 750 · PREMIUM EDITION
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+const categories=[
+["🔧","Mantenimiento"],
+["📅","Próximas revisiones"],
+["⚙️","DCT y cadena"],
+["🛞","Neumáticos"],
+["⛽","Repostajes"],
+["💶","Otros gastos"],
+["📄","Documentación"],
+["🛠️","Accesorios"]
+];
+let data=JSON.parse(localStorage.getItem("forzaGarage")||'{"km":0,"records":[]}');
+let active="";
+function money(n){
+return Number(n).toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+}
+function save(){
+localStorage.setItem("forzaGarage",JSON.stringify(data));
+refresh();
+}
+function refresh(){
+$("km").textContent=data.km+" km";
+$("total").textContent=money(data.records.reduce((s,r)=>s+Number(r.price),0));
+$("odometer").value=data.km;
+if(active) render();
+}
+function saveKm(){
+if(!$("odometer").reportValidity())return;
+data.km=Number($("odometer").value);
+save();
+}
+categories.forEach(([icon,name])=>{
+const b=document.createElement("button");
+const span=document.createElement("span");
+span.className="emoji";
+span.textContent=icon;
+b.append(span,document.createTextNode(name));
+b.onclick=()=>openCategory(name);
+$("menu").append(b);
+});
+function openCategory(name){
+active=name;
+$("panel").hidden=false;
+$("heading").textContent=name;
+$("form").reset();
+$("date").value=new Date().toLocaleDateString("en-CA");
+$("distance").value=data.km;
+render();
+$("panel").scrollIntoView({behavior:"smooth"});
+}
+$("form").onsubmit=e=>{
+e.preventDefault();
+data.records.push({
+id:Date.now(),
+category:active,
+date:$("date").value,
+km:Number($("distance").value),
+concept:$("concept").value,
+price:Number($("price").value),
+notes:$("notes").value
+});
+save();
+openCategory(active);
+};
+function render(){
+$("history").replaceChildren();
+const records=data.records.filter(r=>r.category===active).sort((a,b)=>b.date.localeCompare(a.date));
+if(!records.length)$("history").textContent="Sin registros todavía";
+records.forEach(r=>{
+const div=document.createElement("div");
+div.className="entry";
+div.textContent=r.concept+"\n"+r.date+" · "+r.km+" km\n"+money(r.price)+"\n"+r.notes;
+const b=document.createElement("button");
+b.className="delete";
+b.textContent="Eliminar";
+b.onclick=()=>{
+if(confirm("¿Eliminar este registro?")){
+data.records=data.records.filter(x=>x.id!==r.id);
+save();
+}
+};
+div.append(document.createElement("br"),b);
+$("history").append(div);
+});
+}
+function backup(){
+const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+const a=document.createElement("a");
+a.href=url;
+a.download="forza750-backup.json";
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function restore(e){
+try{
+const f=e.target.files[0];
+if(!f)return;
+const d=JSON.parse(await f.text());
+if(!Number.isFinite(d.km)||d.km<0||!Array.isArray(d.records)||!d.records.every(r=>r&&typeof r.date==="string"&&typeof r.concept==="string"&&Number.isFinite(r.price)))throw Error();
+if(confirm("¿Sustituir los datos actuales?")){
+data=d;
+save();
+}
+}catch(err){alert("Copia de seguridad no válida");}
+e.target.value="";
+}
+refresh();
+</script>
+</body>
+</html>
