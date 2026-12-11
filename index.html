@@ -272,8 +272,9 @@ const d=JSON.parse(await f.text());
 if(!Number.isFinite(d.km)||d.km<0||!Array.isArray(d.records)||!d.records.every(r=>r&&typeof r.date==="string"&&typeof r.concept==="string"&&Number.isFinite(r.price)))throw Error();
 if(confirm("¿Sustituir los datos actuales?")){
 if(d.service && typeof d.service==='object' && !Array.isArray(d.service)){service=d.service;localStorage.setItem('forzaService',JSON.stringify(service));}
-data={km:d.km,records:d.records};
+data={km:d.km,records:d.records,profile:d.profile&&typeof d.profile==='object'&&!Array.isArray(d.profile)?d.profile:{}};
 save();
+if(typeof loadProfile==='function')loadProfile();
 }
 }catch(err){alert("Copia de seguridad no válida");}
 e.target.value="";
@@ -333,6 +334,25 @@ for(const [m,v] of entries){const label=document.createElement("p");label.textCo
 function unitPrice(){const l=Number($("fuelLitres").value);$("unitPrice").textContent=l>0?money(Number($("price").value)/l)+" / litro":"";}
 $("fuelLitres").addEventListener("input",unitPrice);$("price").addEventListener("input",unitPrice);
 const prevFuelRefresh=refresh;refresh=function(){prevFuelRefresh();fuelRefresh();};fuelRefresh();
+</script>
+<script>
+const profileFields=[["purchase","Fecha de compra","date"],["registration","Fecha de matriculación","date"],["deliveryKm","Kilometraje de entrega","number"],["dealer","Concesionario","text"],["warranty","Vencimiento de garantía","date"],["itv","Próxima ITV","date"],["insurance","Compañía de seguros","text"],["renewal","Renovación del seguro","date"]];
+const profilePanel=document.createElement("section");profilePanel.id="bikeProfile";
+profilePanel.innerHTML='<details><summary style="font-weight:bold;font-size:19px;cursor:pointer">FICHA DE MI FORZA 750</summary><p>2027 · Gris metalizado</p><form id="profileForm"></form><p id="profileSaved" role="status"></p><button id="profileAccessories" type="button">Ver accesorios y precios</button></details>';
+document.querySelector(".stats").after(profilePanel);
+const pf=$("profileForm");
+for(const [key,name,type] of profileFields){const label=document.createElement("label");label.textContent=name;const input=document.createElement("input");input.name=key;input.type=type;if(type==="number"){input.min="0";input.step="1";}label.append(input);pf.append(label);}
+const pb=document.createElement("button");pb.className="save";pb.textContent="Guardar ficha";pf.append(pb);
+function loadProfile(){for(const [key] of profileFields)pf.elements.namedItem(key).value=data.profile?.[key]??"";}
+pf.onsubmit=e=>{e.preventDefault();data.profile=Object.fromEntries(new FormData(pf));save();$("profileSaved").textContent="Ficha guardada en este dispositivo.";};
+$("profileAccessories").onclick=()=>openCategory("Accesorios");loadProfile();
+let editingId=null;
+const originalOpenCategory=openCategory;
+openCategory=function(name){editingId=null;$("form").querySelector("button.save").textContent="Guardar registro";originalOpenCategory(name);if(name==="Repostajes")unitPrice();};
+const oldSubmit=$("form").onsubmit;
+$("form").onsubmit=e=>{if(editingId===null){oldSubmit(e);return;}e.preventDefault();const record=data.records.find(r=>r.id===editingId);if(!record)return;Object.assign(record,{date:$("date").value,km:Number($("distance").value),concept:$("concept").value,price:Number($("price").value),notes:$("notes").value});if(active==="Repostajes"){record.litres=Number($("fuelLitres").value);record.full=$("fuelFull").checked;}save();openCategory(active);};
+const originalRender=render;
+render=function(){originalRender();const records=data.records.filter(r=>r.category===active).sort((a,b)=>b.date.localeCompare(a.date));Array.from($("history").querySelectorAll(".entry")).forEach((row,i)=>{const r=records[i];const b=document.createElement("button");b.type="button";b.className="delete";b.style.marginLeft="8px";b.textContent="Editar";b.onclick=()=>{editingId=r.id;$("date").value=r.date;$("distance").value=r.km;$("concept").value=r.concept;$("price").value=r.price;$("notes").value=r.notes||"";if(active==="Repostajes"){$("fuelLitres").value=r.litres||"";$("fuelFull").checked=!!r.full;unitPrice();}$("form").querySelector("button.save").textContent="Guardar cambios";$("form").scrollIntoView({behavior:"smooth"});};row.append(b);});};
 </script>
 </body>
 </html>
