@@ -115,6 +115,7 @@ font-size:12px;
 letter-spacing:2px
 }
 </style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
 <body>
 
@@ -378,6 +379,19 @@ const menuFold=foldSection(menuSection,"REGISTROS Y MANTENIMIENTO");
 const recordFold=foldSection($("panel"),"REGISTRO E HISTORIAL");
 const previousCategory=openCategory;
 openCategory=function(name){recordFold.open=true;previousCategory(name);recordFold.querySelector("summary").textContent=name.toUpperCase()+" · HISTORIAL";};
+</script>
+<style>.garageIcon{width:26px;height:26px;display:block;margin:0 auto 8px;stroke:#e60012;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#garageAlerts p{margin:8px 0;font-size:14px}#garageInstall{margin-top:10px;width:100%}</style>
+<script>
+const paths=["M14 6l4-4 4 4-4 4-3-1-8 12-4-4 10-9z","M3 5h18v16H3z M3 10h18 M8 2v6 M16 2v6","M12 3v18 M3 12h18 M6 6l12 12 M18 6L6 18","M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z","M4 21V3h10v18 M3 21h12 M6 6h6v6H6z M14 13h3v5a2 2 0 0 0 4 0V8l-3-3","M3 6h18v14H3z M3 10h18 M16 15h2","M5 2h10l4 4v16H5z M9 10h6 M9 14h6 M9 18h6","M12 3v18 M3 12h18 M5 5l14 14 M19 5L5 19"];
+$("menu").querySelectorAll(".emoji").forEach((el,i)=>{const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("class","garageIcon");svg.setAttribute("aria-hidden","true");const p=document.createElementNS(svg.namespaceURI,"path");p.setAttribute("d",paths[i]);svg.append(p);el.replaceWith(svg);});
+const alerts=document.createElement("section");alerts.id="garageAlerts";alerts.innerHTML='<strong>AVISOS DESTACADOS</strong><div id="garageAlertList"></div><button id="garageInstall" type="button">Instalar My Garage</button><small id="installHelp" style="display:block;margin-top:8px"></small>';
+document.querySelector("main>.stats").after(alerts);
+function alertRefresh(){const list=$("garageAlertList");list.replaceChildren();let configured=0;const now=new Date();now.setHours(0,0,0,0);function add(name,km,date){if(km==null&&!date)return;configured++;const left=km==null?Infinity:km-data.km;const days=date?Math.round((new Date(date+"T00:00:00")-now)/86400000):Infinity;if(left>500&&days>30)return;const p=document.createElement("p");const due=left<=0||days<=0;p.style.color=due?"#ff4545":"#ffbd2e";p.textContent=(due?"● Pendiente: ":"● Próximo: ")+name+(Number.isFinite(left)?" · "+left+" km":"")+(Number.isFinite(days)?" · "+days+" días":"");list.append(p);}
+serviceItems.forEach((name,i)=>add(name,service[i]?.km,service[i]?.date));for(const [key,name] of [["warranty","Garantía"],["itv","ITV"],["renewal","Seguro"]])add(name,null,data.profile?.[key]);if(!list.children.length){const p=document.createElement("p");p.style.color="#aaa";p.textContent=configured?"Sin vencimientos próximos entre los avisos configurados":"Configura tus fechas y revisiones para recibir avisos.";list.append(p);}}
+const oldAlertRefresh=refresh;refresh=function(){oldAlertRefresh();alertRefresh();};const oldServiceRender=renderService;renderService=function(){oldServiceRender();alertRefresh();};alertRefresh();
+let installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;});$("garageInstall").onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;}else{$("installHelp").textContent="En Chrome, abre ⋮ y elige Instalar aplicación o Añadir a pantalla de inicio.";}};if(matchMedia("(display-mode: standalone)").matches)$("garageInstall").hidden=true;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{$("installHelp").textContent="No se ha podido activar el modo sin conexión.";});
+document.querySelector("footer").append(document.createElement("br"),document.createTextNode("VERSIÓN 2.4"));
 </script>
 </body>
 </html>
