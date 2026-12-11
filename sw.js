@@ -1,4 +1,4 @@
-const CACHE="forza-garage-51";const ROOT=new URL("./",self.location.href).href;
+const CACHE="forza-garage-52";const ROOT=new URL("./",self.location.href).href;
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./portada.png","./icon.svg","./icon.svg?v=32","./manifest.webmanifest","./manifest.webmanifest?v=33"].map(url=>new Request(url,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("forza-garage-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET"||!e.request.url.startsWith(ROOT))return;e.respondWith((async()=>{const cache=await caches.open(CACHE);const key=e.request.mode==="navigate"?ROOT:e.request;try{const response=await fetch(e.request,{cache:"no-store"});if(response.ok){try{await cache.put(key,response.clone());}catch{}}return response;}catch{return await cache.match(key,{ignoreSearch:true})||Response.error();}})());});
