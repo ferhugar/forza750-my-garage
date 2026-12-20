@@ -141,7 +141,7 @@ letter-spacing:2px
 <input id="odometer" type="number" min="0" placeholder="Introduce kilómetros">
 <button class="save" onclick="saveKm()">Actualizar kilometraje</button>
 </section>
-<div class="menu" id="menu"></div>
+<div class="menu" id="menu"></div><section id="forzaStudio" style="background:linear-gradient(145deg,#383c42,#111318);color:#fff;border:1px solid #73777d;box-shadow:0 6px 24px #0006"><details><summary style="cursor:pointer;font-weight:bold;letter-spacing:2px">FORZA 3D STUDIO</summary><p style="color:#ddd">Honda Forza 750 · Mat Iridium Gray Metallic</p><p>Abre tu configuración original de Honda para explorar las vistas y accesorios disponibles.</p><a href="https://www.honda.es/motorcycles/configurator/bikes/scooter/forza750/?v=forza_750_35kw_2027&amp;c=nh-c64m_matte_iridium_grey_metallic&amp;acc=08HME-MKV-CMS%2C08HME-MKV-STS%2C08L71-MKT-D70%2C08L82-MKT-D00ZK%2C08R74-MLF-E00ZB%2C08L70-MKT-D00%2C08L74-MKT-D00ZC%2C0R24M-SMU-027%2C08ESY-MKT-ALS" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;padding:16px;border-radius:12px;background:linear-gradient(135deg,#626870,#25282d);color:white;text-decoration:none;font-weight:bold">Abrir configurador Honda</a><p style="font-size:12px;color:#ccc">Requiere Internet. Las opciones de giro, zoom y luces dependen del configurador oficial. No es un modelo 3D local.</p></details></section>
 <section id="panel" hidden>
 <h2 id="heading"></h2>
 <form id="form">
@@ -394,7 +394,7 @@ serviceItems.forEach((name,i)=>add(name,service[i]?.km,service[i]?.date));for(co
 const oldAlertRefresh=refresh;refresh=function(){oldAlertRefresh();alertRefresh();};const oldServiceRender=renderService;renderService=function(){oldServiceRender();alertRefresh();};alertRefresh();
 let installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;});$("garageInstall").onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;}else{$("installHelp").textContent="En Chrome, abre ⋮ y elige Instalar aplicación o Añadir a pantalla de inicio.";}};if(matchMedia("(display-mode: standalone)").matches)$("garageInstall").hidden=true;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{$("installHelp").textContent="No se ha podido activar el modo sin conexión.";});
-document.querySelector("footer").append(document.createElement("br"),document.createTextNode("VERSIÓN 4.3"));
+document.querySelector("footer").append(document.createElement("br"),document.createTextNode("VERSIÓN 4.4"));
 </script>
 <script>
 (()=>{const section=document.createElement("section");section.innerHTML='<details><summary>GALERÍA Y DOCUMENTACIÓN</summary><label>Categoría<select id="docCat"><option>Fotografías</option><option>Facturas</option><option>Accesorios</option><option>Documentos PDF</option><option>Manuales</option></select></label><input id="docFiles" type="file" accept="image/*,application/pdf" multiple><button id="docAdd">Guardar archivos</button><p id="docStatus" role="status"></p><div id="docList"></div></details>';document.querySelector("main").append(section);
